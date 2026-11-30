@@ -14,7 +14,7 @@ export default function RegisterPage() {
   const handleRegister = async (e) => {
     e.preventDefault();
     try {
-      const res = await axios.post(`${API_BASE_URL}/users/register`, { username, email, passwordHash: password });
+      const res = await axios.post(`${API_BASE_URL}/users/register`, { username, email, password });
       localStorage.setItem('user', JSON.stringify(res.data));
       navigate('/explore');
     } catch (err) {

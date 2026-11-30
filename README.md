@@ -29,10 +29,12 @@ From the repository root, open a terminal and run:
 ```powershell
 cd backend
 New-Item -ItemType Directory -Force data
-./mvnw.cmd spring-boot:run
+Copy-Item .env.example .env
+# Edit .env locally if you want a database password or demo account.
+.\mvnw.cmd spring-boot:run
 ```
 
-The API listens on `http://localhost:8090`. The H2 console is available at `http://localhost:8090/h2-console` during local development.
+The API listens on `http://localhost:8090`. The H2 console is available at `http://localhost:8090/h2-console` during local development. `backend/.env` is ignored by Git. Set `DB_PASSWORD` there only if you also configure the same password for your local H2 database. Set `DEMO_USER_PASSWORD` before the first run to seed the optional `testuser` demo account; leave it blank to disable that account.
 
 ### Start the frontend
 
@@ -64,8 +66,8 @@ backend/   Spring Boot API and local H2 data directory
 frontend/  React/Vite application
 ```
 
-The local H2 database is generated under `backend/data/` and is intentionally excluded from version control. Seed data is created by the backend on first run.
+The local H2 database is generated under `backend/data/` and is intentionally excluded from version control. Seed data is created by the backend on first run. Copy `backend/.env.example` to `backend/.env` for local-only passwords. Never commit `.env`; the root `.gitignore` excludes it.
 
 ## Security note
 
-This is an MVP prototype. The current registration and login code stores and compares passwords as plain text and does not provide production-grade authentication. Do not use real credentials or deploy this application as-is.
+Registration passwords are hashed with BCrypt before storage. The optional demo password is read from `backend/.env`; no default demo password is committed. This remains an MVP prototype without production-grade session, authorization, or deployment controls. Do not deploy it as-is.

@@ -1,7 +1,9 @@
 package com.oneskill.config;
 
 import org.springframework.boot.CommandLineRunner;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
+import org.springframework.security.crypto.password.PasswordEncoder;
 
 import com.oneskill.database.Resource;
 import com.oneskill.database.Skill;
@@ -18,12 +20,18 @@ public class DataSeeder implements CommandLineRunner {
     private final TopicRepository topicRepository;
     private final ResourceRepository resourceRepository;
     private final UserRepository userRepository;
+    private final PasswordEncoder passwordEncoder;
+    private final String demoUserPassword;
 
-    public DataSeeder(SkillRepository skillRepository, TopicRepository topicRepository, ResourceRepository resourceRepository, UserRepository userRepository) {
+    public DataSeeder(SkillRepository skillRepository, TopicRepository topicRepository, ResourceRepository resourceRepository,
+            UserRepository userRepository, PasswordEncoder passwordEncoder,
+            @Value("${app.demo-user-password:}") String demoUserPassword) {
         this.skillRepository = skillRepository;
         this.topicRepository = topicRepository;
         this.resourceRepository = resourceRepository;
         this.userRepository = userRepository;
+        this.passwordEncoder = passwordEncoder;
+        this.demoUserPassword = demoUserPassword;
     }
 
     @Override
@@ -31,11 +39,11 @@ public class DataSeeder implements CommandLineRunner {
         if (skillRepository.count() == 0) {
             seedSkillsAndRoadmaps();
         }
-        if (userRepository.count() == 0) {
+        if (userRepository.count() == 0 && !demoUserPassword.isBlank()) {
             com.oneskill.database.User testUser = new com.oneskill.database.User();
             testUser.setUsername("testuser");
             testUser.setEmail("test@oneskill.com");
-            testUser.setPasswordHash("password");
+            testUser.setPasswordHash(passwordEncoder.encode(demoUserPassword));
             testUser.setRole("STUDENT");
             userRepository.save(testUser);
         }
